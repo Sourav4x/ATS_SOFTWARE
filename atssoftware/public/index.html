@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ATS Resume Score</title>
+</head>
+<body>
+  <h1>Upload Resume for ATS Score</h1>
+
+  <form id="uploadForm">
+    <input type="file" id="resume" name="resume" accept="application/pdf" required />
+    <button type="submit">Upload & Get Score</button>
+  </form>
+
+  <h2 id="scoreResult"></h2>
+
+  <script>
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const fileInput = document.getElementById("resume");
+      if (!fileInput.files.length) {
+        alert("Please upload a PDF resume");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("resume", fileInput.files[0]);
+
+      try {
+        const response = await fetch("http://localhost:5000/api/score", {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await response.json();
+        document.getElementById("scoreResult").innerText =
+          `✅ ATS Score: ${data.score}/100`;
+      } catch (error) {
+        console.error("Error uploading file:", error);
+        alert("Failed to get score. Check server logs.");
+      }
+    });
+  </script>
+</body>
+</html>
